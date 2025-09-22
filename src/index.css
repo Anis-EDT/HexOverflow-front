@@ -1,0 +1,103 @@
+/* src/index.css */
+/* Simplified global styles for D&D Homebrew Character Sheet */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    @apply border-gray-200;
+  }
+  
+  body {
+    @apply bg-slate-900 text-white;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+  
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+  }
+}
+
+@layer components {
+  /* Resource bar animations */
+  .resource-bar {
+    @apply transition-all duration-300 ease-in-out;
+  }
+  
+  .resource-bar-hp {
+    @apply bg-gradient-to-r from-red-600 to-red-500;
+  }
+  
+  .resource-bar-ap {
+    @apply bg-gradient-to-r from-green-600 to-green-500;
+  }
+  
+  .resource-bar-mp {
+    @apply bg-gradient-to-r from-blue-600 to-blue-500;
+  }
+  
+  .resource-bar-hex {
+    @apply bg-gradient-to-r from-purple-600 to-purple-500;
+  }
+
+  /* Button variants for D&D theme */
+  .btn-spell {
+    @apply bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700;
+  }
+  
+  .btn-heal {
+    @apply bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700;
+  }
+  
+  .btn-damage {
+    @apply bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700;
+  }
+
+  /* Status indicators */
+  .status-low {
+    @apply text-red-400;
+  }
+  
+  .status-medium {
+    @apply text-yellow-400;
+  }
+  
+  .status-high {
+    @apply text-green-400;
+  }
+
+  /* Proficiency stars */
+  .proficiency-star {
+    @apply text-yellow-400;
+  }
+}
+
+@layer utilities {
+  /* Custom scrollbar for dark theme */
+  .scrollbar-custom {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(107 114 128) rgb(31 41 55);
+  }
+  
+  .scrollbar-custom::-webkit-scrollbar {
+    width: 6px;
+  }
+  
+  .scrollbar-custom::-webkit-scrollbar-track {
+    background: rgb(31 41 55);
+    border-radius: 3px;
+  }
+  
+  .scrollbar-custom::-webkit-scrollbar-thumb {
+    background: rgb(107 114 128);
+    border-radius: 3px;
+  }
+  
+  .scrollbar-custom::-webkit-scrollbar-thumb:hover {
+    background: rgb(156 163 175);
+  }
+}
