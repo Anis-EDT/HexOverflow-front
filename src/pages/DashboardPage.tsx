@@ -18,6 +18,7 @@ export const DashboardPage: React.FC = () => {
   // Character management state
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [deleteCharacterId, setDeleteCharacterId] = useState<string | null>(null);
+  const [editCharacterId, setEditCharacterId] = useState<string | null>(null);
 
   // Fetch characters
   const { data: characters = [], isLoading, error } = useQuery({
@@ -114,6 +115,7 @@ export const DashboardPage: React.FC = () => {
         </div>
         <div className="flex space-x-2">
           <button 
+            onClick={() => setEditCharacterId(character.id)}
             className="p-2 text-slate-400 hover:text-white hover:bg-slate-700/50 rounded-md transition-colors"
             title="Edit Character"
           >
@@ -395,6 +397,258 @@ export const DashboardPage: React.FC = () => {
     );
   };
 
+  // Add this component inside your DashboardPage component, after DeleteConfirmModal
+
+// Edit Character Modal
+  const EditCharacterModal = () => {
+    const characterToEdit = characters.find((c: any) => c.id === editCharacterId);
+    
+    // Don't render if no character selected
+    if (!editCharacterId || !characterToEdit) return null;
+
+    const [formData, setFormData] = useState({
+      name: characterToEdit.name || '',
+      race: characterToEdit.race || '',
+      class: characterToEdit.class || '',
+      level: characterToEdit.level || 1,
+      hp_max: characterToEdit.hp_max || 20,
+      ap_max: characterToEdit.ap_max || 10,
+      mp_max: characterToEdit.mp_max || 15,
+      hex_max: characterToEdit.hex_max || 5,
+      hp_current: characterToEdit.hp_current || characterToEdit.hp_max,
+      ap_current: characterToEdit.ap_current || characterToEdit.ap_max,
+      mp_current: characterToEdit.mp_current || characterToEdit.mp_max,
+      hex_current: characterToEdit.hex_current || 0
+    });
+
+    // Update character mutation
+    const updateCharacterMutation = useMutation({
+      mutationFn: (updates: any) => api.updateCharacter(editCharacterId!, updates),
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: ['characters'] });
+        setEditCharacterId(null);
+      },
+      onError: (error) => {
+        console.error('Failed to update character:', error);
+      }
+    });
+
+    const handleSubmit = (e: React.FormEvent) => {
+      e.preventDefault();
+      updateCharacterMutation.mutate(formData);
+    };
+
+    const handleClose = () => {
+      setEditCharacterId(null);
+    };
+
+    return (
+      <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+        <div className="bg-slate-800/90 border border-slate-700 rounded-lg shadow-xl p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-white font-semibold text-lg">Edit Character: {characterToEdit.name}</h2>
+            <button 
+              onClick={handleClose}
+              className="text-slate-400 hover:text-white"
+            >
+              ✕
+            </button>
+          </div>
+
+          <form onSubmit={handleSubmit} className="space-y-4">
+            {/* Basic Info */}
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-slate-300">Character Name</label>
+              <input
+                type="text"
+                required
+                value={formData.name}
+                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                className="w-full h-10 px-3 py-2 bg-slate-700/50 border border-slate-600 rounded-md text-white placeholder:text-slate-400 focus:border-purple-500 focus:outline-none"
+              />
+            </div>
+
+            <div className="grid grid-cols-3 gap-4">
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-slate-300">Race</label>
+                <input
+                  type="text"
+                  value={formData.race}
+                  onChange={(e) => setFormData({ ...formData, race: e.target.value })}
+                  className="w-full h-10 px-3 py-2 bg-slate-700/50 border border-slate-600 rounded-md text-white placeholder:text-slate-400 focus:border-purple-500 focus:outline-none"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-slate-300">Class</label>
+                <input
+                  type="text"
+                  value={formData.class}
+                  onChange={(e) => setFormData({ ...formData, class: e.target.value })}
+                  className="w-full h-10 px-3 py-2 bg-slate-700/50 border border-slate-600 rounded-md text-white placeholder:text-slate-400 focus:border-purple-500 focus:outline-none"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-slate-300">Level</label>
+                <input
+                  type="number"
+                  min="1"
+                  max="100"
+                  value={formData.level}
+                  onChange={(e) => setFormData({ ...formData, level: parseInt(e.target.value) })}
+                  className="w-full h-10 px-3 py-2 bg-slate-700/50 border border-slate-600 rounded-md text-white placeholder:text-slate-400 focus:border-purple-500 focus:outline-none"
+                />
+              </div>
+            </div>
+
+            {/* Resources - Current Values */}
+            <div className="bg-slate-700/30 p-4 rounded-lg">
+              <h3 className="text-white font-medium mb-3 flex items-center space-x-2">
+                <Heart className="h-4 w-4" />
+                <span>Current Resources</span>
+              </h3>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-red-300 flex items-center space-x-1">
+                    <Heart className="h-3 w-3" />
+                    <span>Current HP</span>
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    max={formData.hp_max}
+                    value={formData.hp_current}
+                    onChange={(e) => setFormData({ ...formData, hp_current: parseInt(e.target.value) || 0 })}
+                    className="w-full h-10 px-3 py-2 bg-slate-600 border border-slate-500 rounded-md text-white focus:border-red-400 focus:outline-none"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-green-300 flex items-center space-x-1">
+                    <Zap className="h-3 w-3" />
+                    <span>Current AP</span>
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    max={formData.ap_max}
+                    value={formData.ap_current}
+                    onChange={(e) => setFormData({ ...formData, ap_current: parseInt(e.target.value) || 0 })}
+                    className="w-full h-10 px-3 py-2 bg-slate-600 border border-slate-500 rounded-md text-white focus:border-green-400 focus:outline-none"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-blue-300 flex items-center space-x-1">
+                    <Sparkles className="h-3 w-3" />
+                    <span>Current MP</span>
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    max={formData.mp_max}
+                    value={formData.mp_current}
+                    onChange={(e) => setFormData({ ...formData, mp_current: parseInt(e.target.value) || 0 })}
+                    className="w-full h-10 px-3 py-2 bg-slate-600 border border-slate-500 rounded-md text-white focus:border-blue-400 focus:outline-none"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-purple-300 flex items-center space-x-1">
+                    <Hexagon className="h-3 w-3" />
+                    <span>Current HEX</span>
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    max={formData.hex_max}
+                    value={formData.hex_current}
+                    onChange={(e) => setFormData({ ...formData, hex_current: parseInt(e.target.value) || 0 })}
+                    className="w-full h-10 px-3 py-2 bg-slate-600 border border-slate-500 rounded-md text-white focus:border-purple-400 focus:outline-none"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Resources - Maximum Values */}
+            <div className="bg-slate-700/30 p-4 rounded-lg">
+              <h3 className="text-white font-medium mb-3">Maximum Resources</h3>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-red-300">Max HP</label>
+                  <input
+                    type="number"
+                    min="1"
+                    value={formData.hp_max}
+                    onChange={(e) => setFormData({ ...formData, hp_max: parseInt(e.target.value) || 1 })}
+                    className="w-full h-10 px-3 py-2 bg-slate-600 border border-slate-500 rounded-md text-white focus:border-red-400 focus:outline-none"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-green-300">Max AP</label>
+                  <input
+                    type="number"
+                    min="1"
+                    value={formData.ap_max}
+                    onChange={(e) => setFormData({ ...formData, ap_max: parseInt(e.target.value) || 1 })}
+                    className="w-full h-10 px-3 py-2 bg-slate-600 border border-slate-500 rounded-md text-white focus:border-green-400 focus:outline-none"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-blue-300">Max MP</label>
+                  <input
+                    type="number"
+                    min="1"
+                    value={formData.mp_max}
+                    onChange={(e) => setFormData({ ...formData, mp_max: parseInt(e.target.value) || 1 })}
+                    className="w-full h-10 px-3 py-2 bg-slate-600 border border-slate-500 rounded-md text-white focus:border-blue-400 focus:outline-none"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-purple-300">Max HEX</label>
+                  <input
+                    type="number"
+                    min="1"
+                    value={formData.hex_max}
+                    onChange={(e) => setFormData({ ...formData, hex_max: parseInt(e.target.value) || 1 })}
+                    className="w-full h-10 px-3 py-2 bg-slate-600 border border-slate-500 rounded-md text-white focus:border-purple-400 focus:outline-none"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Action Buttons */}
+            <div className="flex space-x-3 pt-4">
+              <button
+                type="button"
+                onClick={handleClose}
+                className="flex-1 h-10 bg-slate-700/50 hover:bg-slate-600/50 border border-slate-600 text-white font-medium rounded-md transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={updateCharacterMutation.isPending}
+                className="flex-1 h-10 bg-purple-600 hover:bg-purple-700 disabled:bg-purple-600/50 text-white font-medium rounded-md transition-colors flex items-center justify-center"
+              >
+                {updateCharacterMutation.isPending ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                    Saving...
+                  </>
+                ) : 'Save Changes'}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    );
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-800">
       {/* Navigation Header */}
@@ -516,6 +770,7 @@ export const DashboardPage: React.FC = () => {
         {/* Modals */}
         <CreateCharacterModal />
         <DeleteConfirmModal />
+        <EditCharacterModal />
       </div>
     </div>
   );

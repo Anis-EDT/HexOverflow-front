@@ -74,7 +74,7 @@ export const SpellsTab: React.FC<SpellsTabProps> = ({ character }) => {
       
       // Check for HEX overflow
       if (oldHex > newHex && newHex === 0) {
-        showToastMessage('⚡ HEX Overflow! Corruption reset to 0', 'hex');
+        showToastMessage('⚡ HEX Overflow! reset to 0', 'hex');
       }
       
       updateCharacterResources(data.character);

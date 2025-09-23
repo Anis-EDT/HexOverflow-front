@@ -42,14 +42,28 @@ class ApiClient {
   ): Promise<T> {
     const url = `${this.baseURL}${endpoint}`;
     
-    const headers: HeadersInit = {
+    // Alternative: Utiliser la Headers Web API
+    const headers = new Headers({
       'Content-Type': 'application/json',
-      ...options.headers,
-    };
+    });
 
+    // Ajouter les headers existants
+    if (options.headers) {
+      if (options.headers instanceof Headers) {
+        options.headers.forEach((value, key) => headers.set(key, value));
+      } else if (Array.isArray(options.headers)) {
+        options.headers.forEach(([key, value]) => headers.set(key, value));
+      } else {
+        Object.entries(options.headers).forEach(([key, value]) => {
+          headers.set(key, value);
+        });
+      }
+    }
+
+    // Ajouter le token d'authentification
     const token = this.getToken();
     if (token) {
-      headers.Authorization = `Bearer ${token}`;
+      headers.set('Authorization', `Bearer ${token}`);
     }
 
     const config: RequestInit = {

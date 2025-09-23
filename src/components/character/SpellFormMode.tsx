@@ -87,7 +87,7 @@ const SpellFormMode: React.FC<SpellFormModeProps> = ({
         is_concentration: spell.is_concentration || false,
         is_ritual: spell.is_ritual || false,
         is_passive: spell.is_passive || false,
-        uses_per_day: spell.uses_per_day,
+        uses_per_day: spell.uses_per_day || null,
       });
     }
   }, [spell]);
