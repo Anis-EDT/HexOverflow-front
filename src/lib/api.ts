@@ -108,9 +108,9 @@ class ApiClient {
   }
 
   // Characters API
-async getCharacters(): Promise<Character[]> {  // Changed return type
+async getCharacters(): Promise<Character[]> {
   const token = localStorage.getItem('dnd_auth_token');
-  const response = await fetch('/api/characters', {
+  const response = await fetch(`${import.meta.env.VITE_API_URL}/api/characters`, { // ✅ FIXED - Added baseURL
     headers: {
       'Authorization': `Bearer ${token}`,
       'Content-Type': 'application/json'
@@ -119,8 +119,7 @@ async getCharacters(): Promise<Character[]> {  // Changed return type
   
   if (!response.ok) throw new Error('Failed to fetch characters');
   const data = await response.json();
-
-  return data.characters;  // This returns Character[] - matches the return type
+  return data.characters;
 }
 
   async getCharacter(id: string): Promise<CharacterResponse> {
@@ -151,7 +150,7 @@ async getCharacters(): Promise<Character[]> {  // Changed return type
 
   async deleteCharacter(characterId: string): Promise<void> {  // Keep as void
     const token = localStorage.getItem('dnd_auth_token');
-    const response = await fetch(`/api/characters/${characterId}`, {
+    const response = await fetch(`${import.meta.env.VITE_API_URL}/api/characters/${characterId}`, {
       method: 'DELETE',
       headers: {
         'Authorization': `Bearer ${token}`,
@@ -164,7 +163,7 @@ async getCharacters(): Promise<Character[]> {  // Changed return type
 
   async updateCharacterResources(id: string, resources: ResourceUpdate): Promise<CharacterResponse> {
     const token = localStorage.getItem('dnd_auth_token');
-    const response = await fetch(`/api/characters/${id}/resources`, {
+    const response = await fetch(`${import.meta.env.VITE_API_URL}/api/characters/${id}/resources`, {
       method: 'PATCH',
       headers: {
         'Authorization': `Bearer ${token}`,
@@ -226,7 +225,7 @@ async getCharacters(): Promise<Character[]> {  // Changed return type
   // Inventory API
   async getCharacterInventory(characterId: string): Promise<InventoryItem[]> {
     const token = localStorage.getItem('dnd_auth_token');
-    const response = await fetch(`/api/inventory/character/${characterId}`, {
+    const response = await fetch(`${import.meta.env.VITE_API_URL}/api/inventory/character/${characterId}`, {
       headers: {
         'Authorization': `Bearer ${token}`,
         'Content-Type': 'application/json'
@@ -240,7 +239,7 @@ async getCharacters(): Promise<Character[]> {  // Changed return type
 
   async createInventoryItem(characterId: string, itemData: ItemFormData): Promise<InventoryItem> {
     const token = localStorage.getItem('dnd_auth_token');
-    const response = await fetch(`/api/inventory/character/${characterId}`, {
+    const response = await fetch(`${import.meta.env.VITE_API_URL}/api/inventory/character/${characterId}`, {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${token}`,
@@ -257,7 +256,7 @@ async getCharacters(): Promise<Character[]> {  // Changed return type
 
   async updateInventoryItem(id: string, itemData: Partial<ItemFormData>): Promise<InventoryItem> {
     const token = localStorage.getItem('dnd_auth_token');
-    const response = await fetch(`/api/inventory/${id}`, {
+    const response = await fetch(`${import.meta.env.VITE_API_URL}/api/inventory/${id}`, {
       method: 'PUT',
       headers: {
         'Authorization': `Bearer ${token}`,
@@ -273,7 +272,7 @@ async getCharacters(): Promise<Character[]> {  // Changed return type
 
   async deleteInventoryItem(id: string): Promise<void> {
     const token = localStorage.getItem('dnd_auth_token');
-    const response = await fetch(`/api/inventory/${id}`, {
+    const response = await fetch(`${import.meta.env.VITE_API_URL}/api/inventory/${id}`, {
       method: 'DELETE',
       headers: {
         'Authorization': `Bearer ${token}`,
@@ -286,7 +285,7 @@ async getCharacters(): Promise<Character[]> {  // Changed return type
 
   async usePotion(characterId: string, potionId: string): Promise<PotionUseResponse> {
     const token = localStorage.getItem('dnd_auth_token');
-    const response = await fetch(`/api/inventory/character/${characterId}/use-potion`, {
+    const response = await fetch(`${import.meta.env.VITE_API_URL}/api/inventory/character/${characterId}/use-potion`, {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${token}`,
