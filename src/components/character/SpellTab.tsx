@@ -11,7 +11,7 @@ import {
   Sparkles
 } from 'lucide-react';
 import { api } from '../../lib/api';
-import { useCharacterStore } from '../../stores/characterStore';
+import { useCharacterStore } from '../../stores/CharacterStore';
 import type { Character, Spell } from '../../types';
 import { TYPES } from '../../constants';
 import { SpellCard } from './SpellCard';
